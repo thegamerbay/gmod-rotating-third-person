@@ -11,6 +11,9 @@ The Third Person Rotating Camera is a Garry's Mod addon that completely overhaul
 [*] [b]Precise Multiplayer Prediction:[/b] No more rubberbanding or "auto-walking"! The movement is perfectly synced and calculated relative to the camera's angle.
 [*] [b]Hybrid Mode (Smart Scope):[/b] Play alongside weapon bases like TFA or CW 2.0 without conflict. The camera seamlessly auto-transitions to first-person when you try to aim.
 [*] [b]Classic Movement Mode:[/b] Prefer standard Garry's Mod controls? Enable the Classic mode setting to lock your player model to the camera direction while retaining the over-the-shoulder view.
+[*] [b]Over-the-Shoulder Aiming:[/b] When you aim, the camera smoothly glides to a configurable shoulder offset and your shots converge on the crosshair. Switching shoulders mirrors the aim offset automatically.
+[*] [b]Classic Mode While Moving:[/b] Lock your character to the camera only while moving; the camera orbits freely when you stand still.
+[*] [b]Head Look-At:[/b] While moving, your character glances where the camera is looking, or at nearby buttons, doors, NPCs, players and pickups.
 [*] [b]Toggle Aim:[/b] Prefer not to hold the aim button? Enable Toggle Aim in the settings for single-click aiming.
 [*] [b]Invert Y-Axis Support:[/b] Built-in axis inversion for players who prefer traditional flight-stick style pitch control.
 [*] [b]Camera Sensitivity:[/b] Tune your over-the-shoulder look speed with a dedicated multiplier setting to compensate for the third-person parallax effect.
@@ -64,6 +67,17 @@ For server owners or power users, all variables can be configured via the consol
 [*] [b]rtp_invert_y[/b] - Inverts the vertical mouse pitch rotation. Default: 0
 [*] [b]rtp_crosshair_hidden_if_not_aiming[/b] - Hides the default crosshair while not aiming. Default: 0
 [*] [b]rtp_classic_movement_mode[/b] - Enables Classic movement mode: locks model rotation to camera direction. Default: 0
+[*] [b]rtp_classic_mode_when_moving[/b] - Classic movement only while moving; the camera orbits freely when idle. Default: 0
+[*] [b]rtp_aim_shoulder_enabled[/b] - Moves the camera to an over-the-shoulder offset while aiming. Default: 1
+[*] [b]rtp_aim_camera_forward[/b] - Camera distance from the player while aiming. Default: 30
+[*] [b]rtp_aim_camera_right[/b] - Shoulder offset while aiming (mirrored by rtp_switch_shoulder). Default: 28
+[*] [b]rtp_aim_camera_up[/b] - Camera vertical offset while aiming. Default: -4
+[*] [b]rtp_aim_transition_speed[/b] - Speed of the camera moving to/from the shoulder. 0 = instant. Default: 5
+[*] [b]rtp_head_look_enabled[/b] - While moving, the character turns their head towards where the camera looks. Default: 1
+[*] [b]rtp_head_look_interactables[/b] - While moving, glance at nearby buttons, doors, NPCs, players and pickups. Default: 1
+[*] [b]rtp_head_look_range[/b] - Max distance at which interactables attract the character's gaze. Default: 250
+[*] [b]rtp_head_look_max_angle[/b] - Max angle the head may turn away from the body. Default: 40
+[*] [b]rtp_head_look_speed[/b] - How quickly the head turns towards its target. 0 = instant. Default: 6
 [*] [b]rtp_crosshair_trace_position[/b] - Draws a custom dynamic crosshair showing true bullet trajectory. Default: 0
 [*] [b]rtp_crosshair_size[/b] - Adjusts the size of the custom crosshair. Default: 3
 [*] [b]rtp_crosshair_r/g/b/a[/b] - Adjusts the color (RGBA) of the custom crosshair. Default: 255/230/0/240

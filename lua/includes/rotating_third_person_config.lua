@@ -25,7 +25,30 @@ RTP_VARS = {
     CROSSHAIR_G = CreateClientConVar("rtp_crosshair_g", "230", true, false),
     CROSSHAIR_B = CreateClientConVar("rtp_crosshair_b", "0", true, false),
     CROSSHAIR_A = CreateClientConVar("rtp_crosshair_a", "240", true, false),
-    CROSSHAIR_SIZE = CreateClientConVar("rtp_crosshair_size", "3", true, false)
+    CROSSHAIR_SIZE = CreateClientConVar("rtp_crosshair_size", "3", true, false),
+
+    -- Over-the-shoulder aiming camera
+    AIM_SHOULDER = CreateClientConVar(
+        "rtp_aim_shoulder_enabled", "1", true, false, "Move the camera to an over-the-shoulder offset while aiming"
+    ),
+    AIM_CAM_FORWARD = CreateClientConVar("rtp_aim_camera_forward", "30", true, false),
+    AIM_CAM_RIGHT = CreateClientConVar(
+        "rtp_aim_camera_right", "28", true, false, "Shoulder offset while aiming (mirrored by rtp_switch_shoulder)"
+    ),
+    AIM_CAM_UP = CreateClientConVar("rtp_aim_camera_up", "-4", true, false),
+    AIM_TRANSITION_SPEED = CreateClientConVar(
+        "rtp_aim_transition_speed", "5", true, false, "0 for instant shoulder switch, >0 to set speed"
+    ),
+
+    -- Classic (camera-locked) movement only while the player is moving
+    CLASSIC_WHEN_MOVING = CreateClientConVar("rtp_classic_mode_when_moving", "0", true, false),
+
+    -- Head look-at (camera direction / nearby interactables)
+    HEAD_LOOK = CreateClientConVar("rtp_head_look_enabled", "1", true, false),
+    HEAD_LOOK_INTERACT = CreateClientConVar("rtp_head_look_interactables", "1", true, false),
+    HEAD_LOOK_RANGE = CreateClientConVar("rtp_head_look_range", "250", true, false),
+    HEAD_LOOK_MAX_ANGLE = CreateClientConVar("rtp_head_look_max_angle", "40", true, false),
+    HEAD_LOOK_SPEED = CreateClientConVar("rtp_head_look_speed", "6", true, false)
 }
 
 -- Convenient command for binding (bind x rtp_toggle)

@@ -109,7 +109,14 @@ function VectorMeta.__mul(a, b)
     return Vector(a.x * b.x, a.y * b.y, a.z * b.z)
 end
 function VectorMeta:Length2D() return math.sqrt(self.x * self.x + self.y * self.y) end
-function VectorMeta:Angle() return Angle(0,0,0) end
+function VectorMeta:Length() return math.sqrt(self.x * self.x + self.y * self.y + self.z * self.z) end
+function VectorMeta:Dot(b) return self.x * b.x + self.y * b.y + self.z * b.z end
+function VectorMeta:Angle()
+    -- Yaw-only approximation of Vector:Angle() (pitch from z component)
+    local len2d = math.sqrt(self.x * self.x + self.y * self.y)
+    if len2d == 0 and self.z == 0 then return Angle(0, 0, 0) end
+    return Angle(-math.deg(math.atan2(self.z, len2d)), math.deg(math.atan2(self.y, self.x)), 0)
+end
 function VectorMeta:Normalize() end
 
 _G.Vector = function(x, y, z)
@@ -151,7 +158,8 @@ _G.IsValid = function(ent) return ent ~= nil end
 -- Hooks
 _G.hook = {
     Add = spy.new(function(event, name, callback) end),
-    Call = function(event, ...) end
+    Call = function(event, ...) end,
+    Run = function(event, ...) end
 }
 
 -- Input
@@ -165,8 +173,20 @@ _G.input = {
 _G.util = {
     TraceHull = function(data)
         return { HitPos = data.endpos }
+    end,
+    TraceLine = function(data)
+        return { HitPos = data.endpos, Hit = false }
     end
 }
+
+_G.ents = {
+    FindInSphere = function(pos, radius) return {} end
+}
+
+_G.RealTime = function() return 0 end
+_G.CurTime = function() return 0 end
+_G.MASK_SHOT = "mask_shot"
+_G.MASK_VISIBLE = "mask_visible"
 
 _G.MASK_SOLID_BRUSHONLY = "mask_solid_brushonly"
 _G.IN_FORWARD = 1

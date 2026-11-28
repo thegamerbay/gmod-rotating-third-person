@@ -86,6 +86,17 @@ local function DrawSheet()
 
     Editor.PANEL.Settings = Editor.PANEL.Sheet:Add( "DPanelSelect" )
     Editor.PANEL.Sheet:AddSheet( "Settings", Editor.PANEL.Settings, "icon16/cog_edit.png" )
+
+    Editor.PANEL.AimLook = Editor.PANEL.Sheet:Add( "DPanelSelect" )
+    Editor.PANEL.Sheet:AddSheet(
+        language.GetPhrase( "rtp_ui_tab_aim_look" ), Editor.PANEL.AimLook, "icon16/eye.png"
+    )
+end
+
+-- Selects which sheet the Draw* helpers add their elements to, and restarts the row layout
+local function SetTarget( panel )
+    Editor.Target = panel
+    Editor.newElementYOffset = 0
 end
 
 local function UpdateEnableButton()
@@ -99,7 +110,7 @@ local function UpdateEnableButton()
 end
 
 local function DrawEnableButton()
-    Editor.PANEL.EnableThird = Editor.PANEL.Settings:Add( "DButton" )
+    Editor.PANEL.EnableThird = Editor.Target:Add( "DButton" )
     Editor.PANEL.EnableThird:SizeToContents()
     Editor.PANEL.EnableThird:SetPos( 10, getNewElementYOffset() + 3 )
     Editor.PANEL.EnableThird:SetSize( 300, 20 )
@@ -113,7 +124,7 @@ local function DrawEnableButton()
 end
 
 local function addScratchLabel( text, offset )
-    local label = Editor.PANEL.Settings:Add( "DLabel" )
+    local label = Editor.Target:Add( "DLabel" )
     label:SetPos( 10, offset + 5 )
     label:SetText( text )
     label:SizeToContents()
@@ -121,7 +132,7 @@ local function addScratchLabel( text, offset )
 end
 
 local function addScratchTextEntry( value, offset )
-    local textEntry = Editor.PANEL.Settings:Add( "DTextEntry" )
+    local textEntry = Editor.Target:Add( "DTextEntry" )
     textEntry:SetPos( 160 , offset )
     textEntry:SetValue( value )
     textEntry:SetSize( 40, 20 )
@@ -131,7 +142,7 @@ local function addScratchTextEntry( value, offset )
 end
 
 local function addNumberScratch( min, max, value, offset )
-    local numberScratch = Editor.PANEL.Settings:Add( "DNumberScratch" )
+    local numberScratch = Editor.Target:Add( "DNumberScratch" )
     numberScratch:SetPos( 205, offset + 2 )
     numberScratch:SetValue( value )
     numberScratch:SetMin( min )
@@ -143,14 +154,14 @@ end
 local function DrawCheckBox( labelKey, variable, tooltipKey )
     local yOffset = getNewElementYOffset()
 
-    local checkBox = Editor.PANEL.Settings:Add( "DCheckBoxLabel" )
+    local checkBox = Editor.Target:Add( "DCheckBoxLabel" )
     checkBox:SetPos( 8, yOffset + 6 )
     checkBox:SetText( language.GetPhrase( labelKey ) )
     checkBox:SetConVar( variable )
     checkBox:SetValue( GetConVar( variable ):GetBool() )
 
     if tooltipKey then
-        AddHelpIcon( Editor.PANEL.Settings, 305, yOffset + 6, tooltipKey )
+        AddHelpIcon( Editor.Target, 305, yOffset + 6, tooltipKey )
         checkBox:SetTooltip( language.GetPhrase( tooltipKey ) )
         checkBox:SetTooltipPanelOverride( "rtp_custom_tooltip" )
     end
@@ -166,7 +177,7 @@ local function DrawScratchBlock( labelKey, min, max, variable, tooltipKey )
     local textEntry = addScratchTextEntry( value, yOffset )
     local numberScratch = addNumberScratch( min, max, value, yOffset )
 
-    AddHelpIcon( Editor.PANEL.Settings, 305, yOffset + 4, tooltipKey )
+    AddHelpIcon( Editor.Target, 305, yOffset + 4, tooltipKey )
 
     textEntry.OnTextChanged = function()
         local newValue = textEntry:GetValue()
@@ -242,30 +253,30 @@ end
 local function DrawAimingBinder()
     local offset = getNewElementYOffset()
 
-    local label = Editor.PANEL.Settings:Add( "DLabel" )
+    local label = Editor.Target:Add( "DLabel" )
     label:SetPos( 10, offset + 5 )
     label:SetText( language.GetPhrase( "rtp_ui_aiming_btn" ) )
     label:SizeToContents()
 
-    Editor.PANEL.AimingBinder = Editor.PANEL.Settings:Add( "DBinder" )
+    Editor.PANEL.AimingBinder = Editor.Target:Add( "DBinder" )
     Editor.PANEL.AimingBinder:SetPos( 160, offset + 3 )
     Editor.PANEL.AimingBinder:SetSize( 140, 20 )
     Editor.PANEL.AimingBinder:SetConVar( "rtp_player_aiming_button" )
     Editor.PANEL.AimingBinder:SetValue( GetConVar( "rtp_player_aiming_button" ):GetInt() )
 
-    AddHelpIcon( Editor.PANEL.Settings, 305, offset + 5, "rtp_tip_aiming_btn" )
+    AddHelpIcon( Editor.Target, 305, offset + 5, "rtp_tip_aiming_btn" )
 end
 
 
 local function DrawCrosshairColorSettings()
     local yOffset = getNewElementYOffset()
 
-    local label = Editor.PANEL.Settings:Add("DLabel")
+    local label = Editor.Target:Add("DLabel")
     label:SetPos(10, yOffset + 5)
     label:SetText(language.GetPhrase("rtp_ui_crosshair_color"))
     label:SizeToContents()
 
-    local colorMixer = Editor.PANEL.Settings:Add("DColorMixer")
+    local colorMixer = Editor.Target:Add("DColorMixer")
     colorMixer:SetPos(160, yOffset)
     colorMixer:SetSize(140, 100)
     colorMixer:SetPalette(false)
@@ -285,7 +296,7 @@ local function DrawCrosshairColorSettings()
         RunConsoleCommand("rtp_crosshair_a", tostring(color.a))
     end
 
-    AddHelpIcon(Editor.PANEL.Settings, 305, yOffset + 5, "rtp_tip_crosshair_color")
+    AddHelpIcon( Editor.Target, 305, yOffset + 5, "rtp_tip_crosshair_color")
 
     Editor.PANEL.CrosshairColor = colorMixer
     Editor.newElementYOffset = Editor.newElementYOffset + 70
@@ -295,6 +306,77 @@ local function DrawCrosshairSizeSettings()
     Editor.PANEL.CrosshairSize = DrawScratchBlock(
         "rtp_ui_crosshair_size", 1, 20, "rtp_crosshair_size", "rtp_tip_crosshair_size"
     )
+end
+
+local function DrawAimLookSettings()
+    SetTarget( Editor.PANEL.AimLook )
+
+    Editor.PANEL.IsAimShoulder = DrawCheckBox(
+        "rtp_ui_aim_shoulder", "rtp_aim_shoulder_enabled", "rtp_tip_aim_shoulder"
+    )
+    Editor.PANEL.AimCamDistance = DrawScratchBlock(
+        "rtp_ui_aim_cam_distance", 0, 200, "rtp_aim_camera_forward", "rtp_tip_aim_cam_distance"
+    )
+    Editor.PANEL.AimCamRight = DrawScratchBlock(
+        "rtp_ui_aim_cam_right", -100, 100, "rtp_aim_camera_right", "rtp_tip_aim_cam_right"
+    )
+    Editor.PANEL.AimCamUp = DrawScratchBlock(
+        "rtp_ui_aim_cam_up", -50, 50, "rtp_aim_camera_up", "rtp_tip_aim_cam_up"
+    )
+    Editor.PANEL.AimTransitionSpeed = DrawScratchBlock(
+        "rtp_ui_aim_transition_speed", 0, 20, "rtp_aim_transition_speed", "rtp_tip_aim_transition_speed"
+    )
+
+    Editor.PANEL.IsClassicWhenMoving = DrawCheckBox(
+        "rtp_ui_classic_when_moving", "rtp_classic_mode_when_moving", "rtp_tip_classic_when_moving"
+    )
+
+    Editor.PANEL.IsHeadLook = DrawCheckBox(
+        "rtp_ui_head_look", "rtp_head_look_enabled", "rtp_tip_head_look"
+    )
+    Editor.PANEL.IsHeadLookInteract = DrawCheckBox(
+        "rtp_ui_head_look_interact", "rtp_head_look_interactables", "rtp_tip_head_look_interact"
+    )
+    Editor.PANEL.HeadLookRange = DrawScratchBlock(
+        "rtp_ui_head_look_range", 0, 1000, "rtp_head_look_range", "rtp_tip_head_look_range"
+    )
+    Editor.PANEL.HeadLookMaxAngle = DrawScratchBlock(
+        "rtp_ui_head_look_max_angle", 0, 90, "rtp_head_look_max_angle", "rtp_tip_head_look_max_angle"
+    )
+    Editor.PANEL.HeadLookSpeed = DrawScratchBlock(
+        "rtp_ui_head_look_speed", 0, 20, "rtp_head_look_speed", "rtp_tip_head_look_speed"
+    )
+end
+
+local function ResetScratch( block, variable, value )
+    RunConsoleCommand( variable, tostring( value ) )
+    if block then
+        block.textEntry:SetValue( value )
+        block.textEntry.OnTextChanged()
+    end
+end
+
+local function ResetCheckBox( checkBox, variable, value )
+    RunConsoleCommand( variable, value and "1" or "0" )
+    if checkBox then
+        checkBox:SetValue( value )
+    end
+end
+
+local function ResetAimLookSettings()
+    ResetCheckBox( Editor.PANEL.IsAimShoulder, "rtp_aim_shoulder_enabled", true )
+    ResetScratch( Editor.PANEL.AimCamDistance, "rtp_aim_camera_forward", 30 )
+    ResetScratch( Editor.PANEL.AimCamRight, "rtp_aim_camera_right", 28 )
+    ResetScratch( Editor.PANEL.AimCamUp, "rtp_aim_camera_up", -4 )
+    ResetScratch( Editor.PANEL.AimTransitionSpeed, "rtp_aim_transition_speed", 5 )
+
+    ResetCheckBox( Editor.PANEL.IsClassicWhenMoving, "rtp_classic_mode_when_moving", false )
+
+    ResetCheckBox( Editor.PANEL.IsHeadLook, "rtp_head_look_enabled", true )
+    ResetCheckBox( Editor.PANEL.IsHeadLookInteract, "rtp_head_look_interactables", true )
+    ResetScratch( Editor.PANEL.HeadLookRange, "rtp_head_look_range", 250 )
+    ResetScratch( Editor.PANEL.HeadLookMaxAngle, "rtp_head_look_max_angle", 40 )
+    ResetScratch( Editor.PANEL.HeadLookSpeed, "rtp_head_look_speed", 6 )
 end
 
 local function ResetSettings()
@@ -391,19 +473,21 @@ local function ResetSettings()
     if Editor.PANEL.IsDisableRotWhenMove then
         Editor.PANEL.IsDisableRotWhenMove:SetValue( false )
     end
+
+    ResetAimLookSettings()
 end
 
 local function DrawResetButton()
-    Editor.PANEL.ResetButton= Editor.PANEL.Settings:Add( "DButton" )
-    Editor.PANEL.ResetButton:SizeToContents()
+    local resetButton = Editor.Target:Add( "DButton" )
+    resetButton:SizeToContents()
 
-    Editor.PANEL.ResetButton:SetPos( 10, getNewElementYOffset() + 3 )
-    Editor.PANEL.ResetButton:SetSize( 300, 20 )
+    resetButton:SetPos( 10, getNewElementYOffset() + 3 )
+    resetButton:SetSize( 300, 20 )
 
-    Editor.PANEL.ResetButton:SetText( language.GetPhrase( "rtp_ui_reset_btn" ) )
-    Editor.PANEL.ResetButton:SetTextColor( Color( 150, 0, 0) )
+    resetButton:SetText( language.GetPhrase( "rtp_ui_reset_btn" ) )
+    resetButton:SetTextColor( Color( 150, 0, 0) )
 
-    Editor.PANEL.ResetButton.DoClick = function()
+    resetButton.DoClick = function()
         ResetSettings()
     end
 end
@@ -436,6 +520,7 @@ end
 local function DrawEditor( window )
     DrawPanel( window )
     DrawSheet()
+    SetTarget( Editor.PANEL.Settings )
 
     DrawEnableButton()
     DrawDistanceSettings()
@@ -451,6 +536,9 @@ local function DrawEditor( window )
     DrawCrosshairSizeSettings()
     DrawCrosshairColorSettings()
     DrawCheckboxes()
+    DrawResetButton()
+
+    DrawAimLookSettings()
     DrawResetButton()
 end
 

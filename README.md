@@ -34,6 +34,9 @@ Whether you're engaging in sandbox play or exploring maps, this addon offers unp
 * **Precise Multiplayer Prediction:** No more rubberbanding or "auto-walking"! The movement is perfectly synced and calculated relative to the camera's angle.
 * **Hybrid Mode (Smart Scope):** Play alongside weapon bases like TFA or CW 2.0 without conflict. The camera seamlessly auto-transitions to first-person when you try to aim.
 * **Classic Movement Mode:** Prefer standard Garry's Mod controls? Enable the Classic mode setting to lock your player model to the camera direction while retaining the over-the-shoulder view.
+* **Over-the-Shoulder Aiming:** When you aim, the camera smoothly glides from its regular position to a tighter shoulder offset (distance, side and height are all configurable), and your shots converge on the point under the crosshair. Switching shoulders mirrors the aim offset automatically.
+* **Classic Mode While Moving:** Optionally lock your character to the camera direction only while moving — when standing still the camera orbits freely around your character.
+* **Head Look-At:** While moving, your character slightly turns their head towards where the camera is looking, or glances at nearby buttons, doors, NPCs, players and pickups within a configurable range.
 * **Toggle Aim:** Prefer not to hold the aim button? Enable Toggle Aim in the settings for single-click aiming.
 * **Invert Y-Axis Support:** Built-in axis inversion for players who prefer traditional flight-stick style pitch control.
 * **Camera Sensitivity:** Tune your over-the-shoulder look speed with a dedicated multiplier setting to compensate for the third-person parallax effect.
@@ -69,6 +72,17 @@ bind x "rtp_toggle"
 bind v "rtp_switch_shoulder"
 ```
 
+### Extending the Look-At Targets
+Other addons can decide which entities the character glances at:
+
+```lua
+hook.Add("RTP_ShouldLookAt", "MyAddon.LookAt", function(ply, ent)
+    if ent:GetClass() == "my_terminal" then return true end  -- always look at it
+    if ent:GetClass() == "my_hidden_ent" then return false end -- never look at it
+    -- return nothing to keep the default behaviour
+end)
+```
+
 ---
 
 ## ⚙️ ConVar Configuration
@@ -95,6 +109,17 @@ For server owners or power users, all variables can be configured via the consol
 | `rtp_invert_y` | Inverts the vertical mouse pitch rotation. | `0` |
 | `rtp_crosshair_hidden_if_not_aiming` | Hides the default crosshair while not aiming. | `0` |
 | `rtp_classic_movement_mode` | Enables Classic movement mode: locks model rotation to camera direction. | `0` |
+| `rtp_aim_shoulder_enabled` | Moves the camera to an over-the-shoulder offset while aiming. | `1` |
+| `rtp_aim_camera_forward` | Camera distance from the player while aiming. | `30` |
+| `rtp_aim_camera_right` | Shoulder (horizontal) offset while aiming. Mirrored by `rtp_switch_shoulder`. | `28` |
+| `rtp_aim_camera_up` | Camera vertical offset while aiming. | `-4` |
+| `rtp_aim_transition_speed` | Speed of the camera moving to/from the shoulder. 0 = instant. | `5` |
+| `rtp_classic_mode_when_moving` | Classic movement only while moving; the camera orbits freely when idle. | `0` |
+| `rtp_head_look_enabled` | While moving, the character turns their head towards where the camera looks. | `1` |
+| `rtp_head_look_interactables` | While moving, glance at nearby buttons, doors, NPCs, players and pickups. | `1` |
+| `rtp_head_look_range` | Max distance at which interactables attract the character's gaze. | `250` |
+| `rtp_head_look_max_angle` | Max angle (degrees) the head may turn away from the body. | `40` |
+| `rtp_head_look_speed` | How quickly the head turns towards its target. 0 = instant. | `6` |
 | `rtp_crosshair_trace_position` | Draws a custom dynamic crosshair showing true bullet trajectory. | `0` |
 | `rtp_crosshair_size` | Adjusts the size of the custom crosshair. | `3` |
 | `rtp_crosshair_r`, `g`, `b`, `a` | Adjusts the color (RGBA) of the custom crosshair. | `255, 230, 0, 240` |
